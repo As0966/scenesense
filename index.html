@@ -32,6 +32,22 @@
   <main>
     <!-- ================= LIVE ================= -->
     <section class="view active" id="view-live">
+      <!-- First-run / not-connected welcome: what the app does and how to start -->
+      <div class="card welcome" id="welcome">
+        <div class="welcome-icons" id="welcomeIcons"></div>
+        <h2 data-i18n="c.welcomeTitle"></h2>
+        <p class="muted" data-i18n="c.welcomeText"></p>
+        <ol class="steps">
+          <li data-i18n="c.step1"></li>
+          <li data-i18n="c.step2"></li>
+          <li data-i18n="c.step3"></li>
+        </ol>
+        <div class="row-buttons center">
+          <button class="primary" data-connect data-i18n="c.connectDevice"></button>
+          <button class="ghost" data-demo data-i18n="c.demo"></button>
+        </div>
+        <p class="muted small" id="btNote"></p>
+      </div>
       <div class="hero card" id="hero">
         <div class="hero-top">
           <div class="scene-icon" id="heroIcon"></div>
@@ -57,7 +73,7 @@
         </div>
       </div>
 
-      <div class="grid2">
+      <div class="grid2" id="liveCards">
         <div class="card">
           <div class="card-title"><span data-i18n="probs.title"></span><span class="muted small" id="probsNote"></span></div>
           <div id="probs" class="probs"></div>
@@ -72,6 +88,7 @@
 
     <!-- ================= TIMELINE ================= -->
     <section class="view" id="view-timeline">
+      <div class="cta" data-cta></div>
       <div class="card">
         <div class="card-title">
           <button class="icon-btn" id="dayPrev" aria-label="previous day">‹</button>
@@ -97,6 +114,7 @@
 
     <!-- ================= PLACES & REMINDERS ================= -->
     <section class="view" id="view-places">
+      <div class="cta" data-cta></div>
       <div class="card">
         <div class="card-title" data-i18n="c.places"></div>
         <p class="muted small" data-i18n="c.placesIntro"></p>
@@ -121,6 +139,7 @@
 
     <!-- ================= DEVICE: health and problems ================= -->
     <section class="view" id="view-device">
+      <div class="cta" data-cta></div>
       <div class="card" id="healthCard">
         <div class="card-title"><span data-i18n="c.health"></span><span class="spacer"></span>
           <span class="badge" id="healthBadge"></span></div>

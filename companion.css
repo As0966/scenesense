@@ -44,6 +44,22 @@ main { padding: 14px 14px 8px; max-width: 760px; margin: 0 auto; }
 .hint { font-size: 13px; color: var(--muted); }
 .hint:empty { display: none; }
 
+/* ---------- welcome (not connected) ---------- */
+.welcome { text-align: center; padding: 26px 20px 20px; }
+.welcome h2 { margin: 10px 0 6px; font-size: 22px; }
+.welcome > p { max-width: 520px; margin: 0 auto 14px; }
+.welcome-icons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.welcome-icons span { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); }
+.welcome-icons svg { width: 22px; height: 22px; }
+.steps { text-align: left; max-width: 420px; margin: 0 auto; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; }
+.row-buttons.center { justify-content: center; }
+.welcome[hidden], .cta:empty, #liveCards[hidden] { display: none; }
+.cta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.cta p { margin: 0; flex: 1; font-size: 13.5px; }
+.cta .row-buttons { margin: 0; flex-wrap: nowrap; }
+
 /* ---------- live hero ---------- */
 .hero { --scene: var(--accent); }
 .hero-top { display: flex; gap: 14px; align-items: center; }

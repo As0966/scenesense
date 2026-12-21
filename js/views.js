@@ -6,7 +6,27 @@ const sceneColor = key => sceneInfo(key).color;
 const State = { status: null, last: null, lastAt: 0 };
 
 // ---------------------------------------------------------------- Live ----
+// Welcome card and the "not connected" strip on the other tabs.
+function renderEmptyStates() {
+  const connected = Device.connected;
+  const fresh = !connected && !State.last;
+  $("welcome").hidden = !fresh;
+  $("hero").hidden = fresh;
+  $("liveCards").hidden = fresh;
+  if (!$("welcomeIcons").children.length)
+    $("welcomeIcons").innerHTML = Object.keys(SCENES).map(k => `<span style="--sc:${sceneColor(k)}">${iconSvg(k)}</span>`).join("");
+  $("btNote").textContent = Device.supported() ? "" : t("c.btMissing");
+  document.querySelectorAll("[data-cta]").forEach(el => {
+    el.innerHTML = connected ? "" : `<p>${esc(t("c.ctaText"))}</p><div class="row-buttons">
+      <button class="primary small" data-connect>${esc(t("c.connectDevice"))}</button>
+      <button class="ghost small" data-demo>${esc(t("c.demoOn"))}</button></div>`;
+  });
+  document.querySelectorAll("[data-connect]").forEach(b => b.onclick = () => $("connBtn").click());
+  document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => $("demoBtn").click());
+}
+
 function renderLive() {
+  renderEmptyStates();
   const s = State.status, d = State.last;
   const hero = $("hero");
   const listening = s && s.ph === 1;
