@@ -1,0 +1,163 @@
+// Drawing the Live, Timeline and Device views from the latest device data.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+const sceneColor = key => sceneInfo(key).color;
+
+const State = { status: null, last: null, lastAt: 0 };
+
+// ---------------------------------------------------------------- Live ----
+function renderLive() {
+  const s = State.status, d = State.last;
+  const hero = $("hero");
+  const listening = s && s.ph === 1;
+  const teaching = s && s.ph === 5;
+
+  let key = "listening", eyebrow = "", title = t("c.waiting"), sub = t("c.waitingSub"), conf = null;
+  if (teaching) {
+    eyebrow = t("c.myPlace");
+    title = State.teachName || "…";
+    sub = t("c.teaching", { name: State.teachName || "…", d: s.td, n: s.tt });
+  } else if (d) {
+    key = d.sure ? d.s : "unknown";
+    conf = d.c;
+    if (d.pl >= 0 && d.pn) {
+      eyebrow = t("c.myPlace");
+      title = d.pn;
+      sub = `${t(`scene.${d.s}`)} · ${t("c.decidedIn", { s: d.sec })}`;
+      key = d.s;
+    } else {
+      eyebrow = d.sure ? t("c.decidedIn", { s: d.sec }) : t("c.notSure");
+      title = t(`scene.${d.s}`);
+      sub = listening ? t("c.listeningSub", { t: s.t }) : "";
+    }
+  } else if (listening) {
+    eyebrow = t("hero.listening");
+    title = t("scene.listening") + "…";
+    sub = t("c.listeningSub", { t: s.t });
+  }
+  hero.style.setProperty("--scene", key === "unknown" ? cssVar("--scene-unknown") : sceneColor(key));
+  $("heroIcon").innerHTML = iconSvg(key);
+  $("heroEyebrow").textContent = eyebrow;
+  $("heroScene").textContent = title;
+  $("heroSub").textContent = sub;
+  $("ringValue").textContent = conf == null ? "–" : pct(conf);
+  $("ringFg").style.strokeDashoffset = conf == null ? 314.16 : 314.16 * (1 - conf);
+  $("listenFill").style.width = listening ? `${(s.t / 10) * 100}%` : teaching ? `${(s.td / s.tt) * 100}%` : "0";
+  const trust = d && !teaching ? trustOf(d) : "";
+  $("trust").className = `trust ${trust}`;
+  $("trust").textContent = trust ? t(`trust.${trust}`) : "";
+  $("heroTime").textContent = State.lastAt ? ago(State.lastAt) : "";
+  $("repeatBtn").hidden = !d;
+  if (!d) $("fbBox").hidden = true;
+
+  // probabilities, highest first
+  if (d && d.p) {
+    const rows = d.p.map((v, i) => [Object.keys(SCENES)[i], v]).sort((a, b) => b[1] - a[1]);
+    $("probs").innerHTML = rows.map(([k, v], i) => `
+      <div class="prob ${i === 0 ? "top" : ""}" style="--sc:${sceneColor(k)}">${iconSvg(k)}
+        <div><div>${esc(t(`scene.${k}`))}</div><div class="bar"><i style="width:${(v * 100).toFixed(1)}%"></i></div></div>
+        <span class="val">${pct(v)}</span></div>`).join("");
+    $("probsNote").textContent = t("c.decidedIn", { s: d.sec });
+  } else {
+    $("probs").innerHTML = `<div class="empty">${esc(t("c.waitingSub"))}</div>`;
+  }
+  $("liveStats").innerHTML = s ? statsHtml(s, ["battery", "mic", "cal", "decisions"]) : `<div class="empty">–</div>`;
+  $("liveHint").textContent = s && !s.cal ? faultText(FAULTS[12]).fix : "";
+}
+
+function statsHtml(s, which) {
+  const items = {
+    battery: [t("c.battery"), s.b < 0 ? t("c.unknown") : `${pct(s.b / 100)}${s.ch ? " · " + t("c.charging") : s.bh > 0 ? " · " + t("c.hoursLeft", { h: Math.round(s.bh) }) : ""}`,
+      s.b >= 0 && s.b < 15 ? "warn" : ""],
+    mic: [t("c.mic"), `${num(s.mic, 0)} dBFS`, s.mic < -95 ? "bad" : ""],
+    cal: [t("c.calState"), s.cal ? t("c.calOk") : t("c.calNo"), s.cal ? "good" : "warn"],
+    decisions: [t("c.decisions"), String(s.n), ""],
+    temp: [t("c.temp"), `${s.tc} °C`, s.tc > 70 ? "bad" : ""],
+    model: [t("c.model"), s.m, ""],
+    fw: [t("c.firmware"), s.fw, ""],
+    selftest: [t("c.selftestState"), s.st ? t("c.ok") : t("c.failed"), s.st ? "good" : "bad"],
+  };
+  return which.map(k => `<div class="stat"><div class="k">${esc(items[k][0])}</div>
+    <div class="v ${items[k][2]}">${esc(items[k][1])}</div></div>`).join("");
+}
+
+// ------------------------------------------------------------ Timeline ----
+let dayOffset = 0;   // 0 = today, -1 = yesterday ...
+
+function dayBounds() {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() + dayOffset);
+  return [start.getTime(), start.getTime() + 86400000 - 1];
+}
+
+async function renderTimeline() {
+  const [from, to] = dayBounds();
+  const fmt = new Intl.DateTimeFormat(LANG === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+  $("dayLabel").textContent = dayOffset === 0 ? `${t("c.today")} · ${fmt.format(from)}` : fmt.format(from);
+  $("dayNext").disabled = dayOffset >= 0;
+  const rows = await Store.decisionsBetween(from, to);
+
+  // Each decision "covers" the time until the next one (at most 10 minutes).
+  const spans = rows.map((r, i) => {
+    const end = Math.min(rows[i + 1] ? rows[i + 1].at : r.at + 60000, r.at + 600000);
+    return { key: r.pl >= 0 ? r.s : r.sure ? r.s : "unknown", start: r.at, end };
+  });
+  $("dayBand").innerHTML = spans.map(sp => `<i style="left:${((sp.start - from) / 864e5) * 100}%;
+    width:${Math.max(0.15, ((sp.end - sp.start) / 864e5) * 100)}%;--sc:${sp.key === "unknown" ? cssVar("--scene-unknown") : sceneColor(sp.key)}"></i>`).join("");
+
+  const total = {};
+  spans.forEach(sp => { total[sp.key] = (total[sp.key] || 0) + (sp.end - sp.start); });
+  const sum = Object.values(total).reduce((a, b) => a + b, 0) || 1;
+  const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} ${LANG === "tr" ? "sa" : "h"} ${m % 60} ${LANG === "tr" ? "dk" : "min"}` : `${m} ${LANG === "tr" ? "dk" : "min"}`; };
+  $("daySummary").innerHTML = Object.entries(total).sort((a, b) => b[1] - a[1]).map(([k, ms]) => `
+    <div class="prob" style="--sc:${k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">${iconSvg(k)}
+      <div><div>${esc(t(`scene.${k}`))}</div><div class="bar"><i style="width:${(ms / sum) * 100}%"></i></div></div>
+      <span class="val">${fmtDur(ms)}</span></div>`).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;
+
+  const time = new Intl.DateTimeFormat(LANG === "tr" ? "tr-TR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  $("dayList").innerHTML = rows.slice(-60).reverse().map(r => {
+    const k = r.sure ? r.s : "unknown";
+    const name = r.pl >= 0 && r.pn ? `${t("c.myPlace")}: ${r.pn}` : r.sure ? t(`scene.${r.s}`) : `${t("c.notSure")} ${t(`scene.${r.s}`)}`;
+    return `<div class="item" style="--sc:${k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">
+      <div class="ic">${iconSvg(k)}</div><div class="body"><div class="title">${esc(name)}</div>
+      <div class="sub">${time.format(r.at)} · ${pct(r.c)} · ${r.sec} s</div></div></div>`;
+  }).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;
+}
+
+async function exportCsv() {
+  const [from, to] = dayBounds();
+  const rows = await Store.decisionsBetween(from, to);
+  const lines = ["time,scene,confidence,sure,seconds,place"].concat(rows.map(r =>
+    `${new Date(r.at).toISOString()},${r.s},${r.c},${r.sure},${r.sec},${(r.pn || "").replace(/,/g, " ")}`));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+  a.download = `scenesense-${new Date(from).toISOString().slice(0, 10)}.csv`;
+  a.click();
+}
+
+// -------------------------------------------------------------- Device ----
+function renderDevice() {
+  const s = State.status;
+  const faults = s ? activeFaults(s.f) : [];
+  const serious = faults.filter(f => f.sev !== "info");
+  $("healthBadge").className = `badge ${!s ? "" : serious.some(f => f.sev === "error") ? "bad" : serious.length ? "warn" : "ok"}`;
+  $("healthBadge").textContent = !s ? "–" : faults.length ? t("c.problemsN", { n: faults.length }) : t("c.allGood");
+  $("faultDot").hidden = !serious.length;
+  $("faultList").innerHTML = faults.map(f => {
+    const x = faultText(f);
+    return `<div class="item ${f.sev}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5h.01M12 3l9.5 17h-19z"/></svg></div>
+      <div class="body"><div class="title">${f.code} · ${esc(x.title)}</div><div class="sub">${esc(x.what)}</div>
+      <div class="fix"><b>${esc(t("tip"))}:</b> ${esc(x.fix)}</div></div></div>`;
+  }).join("") || `<div class="empty">${esc(s ? t("c.noProblems") : t("c.needConn"))}</div>`;
+  $("diagStats").innerHTML = s ? statsHtml(s, ["battery", "temp", "mic", "cal", "selftest", "model", "fw", "decisions"]) : "";
+
+  const time = new Intl.DateTimeFormat(LANG === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const hist = Store.get("faultHistory", []);
+  $("faultHistory").innerHTML = hist.slice(0, 30).map(h => {
+    const f = FAULTS.find(x => x.code === h.code);
+    return `<div class="item ${h.on ? f.sev : ""}"><div class="body"><div class="title">${h.code} · ${esc(faultText(f).title)}</div>
+      <div class="sub">${time.format(h.at)} · ${esc(h.on ? t("c.started") : t("c.cleared"))}</div></div></div>`;
+  }).join("") || `<div class="empty">${esc(t("c.noHistory"))}</div>`;
+}
