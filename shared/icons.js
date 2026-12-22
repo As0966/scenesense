@@ -28,6 +28,8 @@ const SCENES = {
 const SPECIAL = {
   unknown: { name: "Unknown scene", color: "#f97316",
     path: "M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" },
+  unsure: { name: "Not sure", color: "#b08f4a",
+    path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 12h.01M12 12h.01M15.5 12h.01" },
   too_quiet: { name: "Too quiet", color: "#8a9bb0",
     path: "M11 5L6 9H3v6h3l5 4V5zM16 9l5 6M21 9l-5 6" },
   listening: { name: "Listening", color: "#14b8a6",

@@ -54,7 +54,7 @@ function renderLive() {
     title = State.teachName || "…";
     sub = t("c.teaching", { name: State.teachName || "…", d: s.td, n: s.tt });
   } else if (d) {
-    key = d.sure ? d.s : "unknown";
+    key = d.sure ? d.s : "unsure";
     conf = d.c;
     if (d.pl >= 0 && d.pn) {
       eyebrow = t("c.myPlace");
@@ -71,7 +71,7 @@ function renderLive() {
     title = t("scene.listening") + "…";
     sub = t("c.listeningSub", { t: s.t });
   }
-  hero.style.setProperty("--scene", key === "unknown" ? cssVar("--scene-unknown") : sceneColor(key));
+  hero.style.setProperty("--scene", key === "unsure" ? cssVar("--scene-unsure") : sceneColor(key));
   $("heroIcon").innerHTML = iconSvg(key);
   $("heroEyebrow").textContent = eyebrow;
   $("heroScene").textContent = title;
@@ -137,25 +137,25 @@ async function renderTimeline() {
   // Each decision "covers" the time until the next one (at most 10 minutes).
   const spans = rows.map((r, i) => {
     const end = Math.min(rows[i + 1] ? rows[i + 1].at : r.at + 60000, r.at + 600000);
-    return { key: r.pl >= 0 ? r.s : r.sure ? r.s : "unknown", start: r.at, end };
+    return { key: r.pl >= 0 ? r.s : r.sure ? r.s : "unsure", start: r.at, end };
   });
   $("dayBand").innerHTML = spans.map(sp => `<i style="left:${((sp.start - from) / 864e5) * 100}%;
-    width:${Math.max(0.15, ((sp.end - sp.start) / 864e5) * 100)}%;--sc:${sp.key === "unknown" ? cssVar("--scene-unknown") : sceneColor(sp.key)}"></i>`).join("");
+    width:${Math.max(0.15, ((sp.end - sp.start) / 864e5) * 100)}%;--sc:${sp.key === "unsure" ? cssVar("--scene-unsure") : sceneColor(sp.key)}"></i>`).join("");
 
   const total = {};
   spans.forEach(sp => { total[sp.key] = (total[sp.key] || 0) + (sp.end - sp.start); });
   const sum = Object.values(total).reduce((a, b) => a + b, 0) || 1;
   const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} ${LANG === "tr" ? "sa" : "h"} ${m % 60} ${LANG === "tr" ? "dk" : "min"}` : `${m} ${LANG === "tr" ? "dk" : "min"}`; };
   $("daySummary").innerHTML = Object.entries(total).sort((a, b) => b[1] - a[1]).map(([k, ms]) => `
-    <div class="prob" style="--sc:${k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">${iconSvg(k)}
+    <div class="prob" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : sceneColor(k)}">${iconSvg(k)}
       <div><div>${esc(t(`scene.${k}`))}</div><div class="bar"><i style="width:${(ms / sum) * 100}%"></i></div></div>
       <span class="val">${fmtDur(ms)}</span></div>`).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;
 
   const time = new Intl.DateTimeFormat(LANG === "tr" ? "tr-TR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   $("dayList").innerHTML = rows.slice(-60).reverse().map(r => {
-    const k = r.sure ? r.s : "unknown";
+    const k = r.sure ? r.s : "unsure";
     const name = r.pl >= 0 && r.pn ? `${t("c.myPlace")}: ${r.pn}` : r.sure ? t(`scene.${r.s}`) : `${t("c.notSure")} ${t(`scene.${r.s}`)}`;
-    return `<div class="item" style="--sc:${k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">
+    return `<div class="item" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : sceneColor(k)}">
       <div class="ic">${iconSvg(k)}</div><div class="body"><div class="title">${esc(name)}</div>
       <div class="sub">${time.format(r.at)} · ${pct(r.c)} · ${r.sec} s</div></div></div>`;
   }).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;

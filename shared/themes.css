@@ -16,7 +16,7 @@
   --early: #e0a43a; --warn: #e07b39; --good: #3fb27f; --bad: #e5534b;
   --canvas-bg: #0b0c0e;
   --chart-1: #8bb3ff; --chart-2: #4f8cff; --chart-3: #2f5fbf;
-  --scene-default: #4f8cff; --scene-unknown: #e07b39; --scene-too_quiet: #6b7280; --scene-listening: #4f8cff;
+  --scene-default: #4f8cff; --scene-unknown: #e07b39; --scene-unsure: #c9a24a; --scene-too_quiet: #6b7280; --scene-listening: #4f8cff;
   --radius: 14px;
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25);
   color-scheme: dark;
@@ -31,7 +31,7 @@
   --early: #b7791f; --warn: #c05621; --good: #2f855a; --bad: #c53030;
   --canvas-bg: #14161a;
   --chart-1: #9db7f2; --chart-2: #5a82e6; --chart-3: #2457d6;
-  --scene-default: #2457d6; --scene-unknown: #c05621; --scene-too_quiet: #6b7280; --scene-listening: #2457d6;
+  --scene-default: #2457d6; --scene-unknown: #c05621; --scene-unsure: #a07722; --scene-too_quiet: #6b7280; --scene-listening: #2457d6;
   --shadow: 0 1px 2px rgba(20,23,28,.05), 0 6px 18px rgba(20,23,28,.06);
   color-scheme: light;
 }
@@ -50,7 +50,7 @@
   --scene-airport: #7aa7e0; --scene-bus: #d9a95b; --scene-metro: #9b93e0; --scene-metro_station: #8a9be6;
   --scene-park: #6fbf8e; --scene-public_square: #66b8b0; --scene-shopping_mall: #d18fb0;
   --scene-street_pedestrian: #d69a72; --scene-street_traffic: #d97b7b; --scene-tram: #c9b65f;
-  --scene-unknown: #e8875a; --scene-too_quiet: #737b8f; --scene-listening: #7c83f2;
+  --scene-unknown: #e8875a; --scene-unsure: #d6b25e; --scene-too_quiet: #737b8f; --scene-listening: #7c83f2;
   color-scheme: dark;
 }
 
