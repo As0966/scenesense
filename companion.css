@@ -44,6 +44,17 @@ main { padding: 14px 14px 8px; max-width: 760px; margin: 0 auto; }
 .hint { font-size: 13px; color: var(--muted); }
 .hint:empty { display: none; }
 
+/* ---------- today at a glance ---------- */
+.today { display: flex; height: 14px; border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+.today i { display: block; height: 100%; background: var(--sc); }
+.today-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.today-legend b { color: var(--text); font-weight: 600; }
+.today-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sc); margin-right: 6px; }
+#todayCard[hidden] { display: none; }
+.install { margin-left: auto; margin-right: 8px; }
+.install[hidden] { display: none; }
+
 /* ---------- welcome (not connected) ---------- */
 .welcome { text-align: center; padding: 26px 20px 20px; }
 .welcome h2 { margin: 10px 0 6px; font-size: 22px; }
@@ -81,7 +92,8 @@ main { padding: 14px 14px 8px; max-width: 760px; margin: 0 auto; }
 .ring-value small { font-size: 9px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 .listen-bar { height: 4px; background: var(--line); border-radius: 4px; margin: 14px 0 10px; overflow: hidden; }
 .listen-bar div { height: 100%; width: 0; background: var(--scene); transition: width .4s; }
-.hero-foot { display: flex; align-items: center; gap: 10px; }
+.hero-foot { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.hero-foot .trust, #heroTime, .fb .small { white-space: nowrap; }
 .hero-foot #repeatBtn { margin-left: auto; }
 .fb { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 .fb + #repeatBtn { margin-left: 0; }

@@ -25,8 +25,24 @@ function renderEmptyStates() {
   document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => $("demoBtn").click());
 }
 
+// "Today at a glance": share of today's answers per scene, as one stacked bar.
+async function renderToday() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const rows = (await Store.decisionsBetween(start.getTime(), Date.now())).filter(r => r.sure);
+  $("todayCard").hidden = rows.length < 3;
+  if (rows.length < 3) return;
+  const count = {};
+  rows.forEach(r => { count[r.s] = (count[r.s] || 0) + 1; });
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]);
+  $("todayCount").textContent = t("c.todayCount", { n: rows.length });
+  $("todayBar").innerHTML = top.map(([k, n]) => `<i style="width:${(n / rows.length) * 100}%;--sc:${sceneColor(k)}" title="${esc(t(`scene.${k}`))}"></i>`).join("");
+  $("todayLegend").innerHTML = top.slice(0, 4).map(([k, n]) =>
+    `<span style="--sc:${sceneColor(k)}">${esc(t(`scene.${k}`))} <b>${pct(n / rows.length)}</b></span>`).join("");
+}
+
 function renderLive() {
   renderEmptyStates();
+  renderToday();
   const s = State.status, d = State.last;
   const hero = $("hero");
   const listening = s && s.ph === 1;

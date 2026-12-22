@@ -225,6 +225,18 @@ document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => showV
 window.addEventListener("earmode", syncSettingsForm);
 setInterval(() => { if (State.lastAt) $("heroTime").textContent = ago(State.lastAt); }, 5000);
 
+// "Install app" button where the browser offers it (Chrome/Edge on Android and desktop).
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; $("installBtn").hidden = false; });
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; installPrompt = null; });
+$("installBtn").onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $("installBtn").hidden = true;
+};
+
 // ---------------------------------------------------------------- start ----
 (function start() {
   let theme = "graphite";
