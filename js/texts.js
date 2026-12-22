@@ -35,6 +35,11 @@ Object.assign(DICT.en, {
   "c.output": "Device sound goes to", "c.outSpeaker": "Speaker", "c.outEarbuds": "Wired earbuds",
   "c.outInfo": "Plug earbuds into the device's 3.5 mm jack and choose Wired earbuds: the speaker stays silent. Double-press the device button to switch: speaker, earbuds, off.",
   "c.earVolume": "Earbud volume (max 40% to protect your ears)",
+  // The device's low-confidence answer only means "unsure between the 10 scenes it knows":
+  // on other sounds (ESC-50 test) it is often MORE confident, so this app never calls it
+  // "unknown". These two override the shared Pi-dashboard labels for this app only.
+  "scene.unknown": "Not sure", "set.unknown": "“Not sure” below",
+  "c.notSureMeaning": "“Not sure” means the device cannot decide between the 10 scenes it knows. It does not detect other kinds of sound: somewhere outside these 10 scenes it still picks the closest one, often with high confidence.",
   "c.todayTitle": "Today at a glance", "c.todayCount": "{n} answers", "c.install": "Install app",
   "c.welcomeTitle": "Hear where you are",
   "c.welcomeText": "SceneSense is the app for the pocket sound sensor. The device listens, recognises the place (bus, park, metro, shopping mall and 6 more) and sends its answer here, with your timeline, places, reminders and device health.",
@@ -95,6 +100,8 @@ Object.assign(DICT.tr, {
   "c.output": "Cihazın sesi nereye", "c.outSpeaker": "Hoparlör", "c.outEarbuds": "Kablolu kulaklık",
   "c.outInfo": "Kulaklığı cihazın 3,5 mm jakına takıp Kablolu kulaklık’ı seçin: hoparlör sessiz kalır. Geçiş için cihaz butonuna çift basın: hoparlör, kulaklık, kapalı.",
   "c.earVolume": "Kulaklık ses düzeyi (kulaklarınız için en fazla %40)",
+  "scene.unknown": "Emin değil", "set.unknown": "“Emin değil” eşiği",
+  "c.notSureMeaning": "“Emin değil”, cihazın bildiği 10 ortam arasında karar veremediği anlamına gelir. Başka tür sesleri algılamaz: bu 10 ortamın dışındaki bir yerde yine en yakın olanı seçer, çoğu zaman yüksek güvenle.",
   "c.todayTitle": "Bugün bir bakışta", "c.todayCount": "{n} yanıt", "c.install": "Uygulamayı yükle",
   "c.welcomeTitle": "Nerede olduğunuzu duyun",
   "c.welcomeText": "SceneSense, cep ses sensörünün uygulamasıdır. Cihaz dinler, yeri tanır (otobüs, park, metro, alışveriş merkezi ve 6 tane daha) ve yanıtını buraya gönderir; zaman çizelgeniz, yerleriniz, hatırlatıcılarınız ve cihaz sağlığıyla birlikte.",
