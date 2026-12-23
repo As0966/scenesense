@@ -126,9 +126,9 @@ function syncSettingsForm() {
   updateSettingLabels();
 }
 
-// What the thresholds mean, measured for the int8 model on the PC (reports/esp32/cnn_v2/).
-const EARLY_TABLE = { 0.5: [0.518, 2.8], 0.6: [0.551, 4.4], 0.7: [0.575, 5.9], 0.8: [0.579, 7.3], 0.9: [0.582, 8.7] };
-const REJECT_TABLE = { 0: [1, 0.585], 0.3: [0.908, 0.614], 0.4: [0.723, 0.677], 0.5: [0.513, 0.761], 0.6: [0.356, 0.83], 0.7: [0.251, 0.891] };
+// What the thresholds mean, measured for the v1.1 int8 model on the PC (reports/esp32/cnn_final/).
+const EARLY_TABLE = { 0.5: [0.486, 2.0], 0.6: [0.530, 3.2], 0.7: [0.572, 4.6], 0.8: [0.593, 6.1], 0.9: [0.611, 7.8] };
+const REJECT_TABLE = { 0: [1.000, 0.622], 0.3: [0.940, 0.643], 0.4: [0.808, 0.680], 0.5: [0.629, 0.743], 0.6: [0.470, 0.815], 0.7: [0.343, 0.861] };
 
 function updateSettingLabels() {
   $("volVal").textContent = pct($("setVolume").value / 100);
@@ -140,7 +140,7 @@ function updateSettingLabels() {
   const er = EARLY_TABLE[e.toFixed(1)] && Math.abs(e - +e.toFixed(1)) < 0.01 ? EARLY_TABLE[e.toFixed(1)] : null;
   $("earlyInfo").textContent = er ? t("set.earlyInfo", { acc: pct(er[0]), s: num(er[1]) }) : t("set.earlyNone");
   const rr = REJECT_TABLE[+r.toFixed(1)] && Math.abs(r - +r.toFixed(1)) < 0.01 ? REJECT_TABLE[+r.toFixed(1)] : null;
-  $("rejInfo").textContent = rr ? t("set.unknownInfo", { cov: pct(rr[0]), acc: pct(rr[1]), all: pct(0.585) }) : "";
+  $("rejInfo").textContent = rr ? t("set.unknownInfo", { cov: pct(rr[0]), acc: pct(rr[1]), all: pct(0.622) }) : "";
 }
 
 function bindSetting(id, key, value = el => el.value) {
@@ -211,6 +211,7 @@ $("fbNo").onclick = () => {
   });
 };
 $("learnReset").onclick = () => { if (!Device.connected) return toast(t("c.needConn")); if (confirm(t("c.learnConfirm"))) Device.send("forget_learning"); };
+$("setNovelty").onchange = () => Device.connected ? Device.send(`set novelty=${$("setNovelty").checked ? 1 : 0}`) : toast(t("c.needConn"));
 $("setAutocal").onchange = () => Device.connected ? Device.send(`set autocal=${$("setAutocal").checked ? 1 : 0}`) : toast(t("c.needConn"));
 $("repeatBtn").onclick = () => { if (Device.connected) Device.send("repeat"); EarVoice.repeat(); };
 $("selftestBtn").onclick = () => Device.connected ? Device.send("selftest") : toast(t("c.needConn"));

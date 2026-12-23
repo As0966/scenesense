@@ -14,7 +14,7 @@ const Demo = (() => {
 
   function reset() {
     st = { fw: "1.0.0", ph: 3, t: 0, ls: "park", lc: 0, b: 82, bv: 3.98, ch: 0, bh: 14.5, tc: 39, mic: -42, cal: 1,
-      f: 0, st: 1, n: 0, m: "factory", lang: LANG, mute: 0, vol: 80, out: 0, ev: 20, le: 0, lst: 0, ac: 1, hap: 1, early: 0.7, rej: 0.4, pause: 5, td: 0, tt: 0 };
+      f: 0, st: 1, n: 0, m: "factory", lang: LANG, mute: 0, vol: 80, out: 0, ev: 20, le: 0, lst: 0, ac: 1, nov: 1, hap: 1, early: 0.8, rej: 0.4, pause: 5, td: 0, tt: 0 };
   }
 
   // Probabilities that look like the real CNN: the true scene usually on top,
@@ -47,8 +47,9 @@ const Demo = (() => {
         st.n++;
         st.ph = 2;
         const placeHit = places.findIndex(p => p && p.scene === CLASSES[best] && Math.random() < 0.5);
+        const novel = placeHit < 0 && st.nov !== 0 && Math.random() < 0.12;   // now and then an unfamiliar sound
         const d = { n: st.n, s: CLASSES[best], c: +probs[best].toFixed(3), sure: probs[best] >= st.rej || t < 10 ? 1 : 0,
-          sec: t, pl: placeHit, pd: placeHit >= 0 ? 0.21 : 0.62, db: -35 - Math.random() * 15,
+          sec: t, pl: placeHit, nv: novel ? 1 : 0, ns: novel ? 260 : 60, pd: placeHit >= 0 ? 0.21 : 0.62, db: -35 - Math.random() * 15,
           p: probs.map(v => +v.toFixed(3)) };
         if (placeHit >= 0) d.pn = places[placeHit].name;
         Object.assign(st, { last: d.s, lconf: d.c });
@@ -89,6 +90,7 @@ const Demo = (() => {
       if (map[k]) st[map[k]] = k === "lang" ? v : +v;
       if (k === "output") st.out = v === "earbuds" ? 1 : 0;
       if (k === "earvol") st.ev = +v;
+      if (k === "novelty") st.nov = +v;
       reply("OK");
     } else if (word === "feedback") {
       const [n, scene] = rest.split(" ");

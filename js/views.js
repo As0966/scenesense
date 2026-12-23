@@ -28,7 +28,7 @@ function renderEmptyStates() {
 // "Today at a glance": share of today's answers per scene, as one stacked bar.
 async function renderToday() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
-  const rows = (await Store.decisionsBetween(start.getTime(), Date.now())).filter(r => r.sure);
+  const rows = (await Store.decisionsBetween(start.getTime(), Date.now())).filter(r => r.sure && !r.nv);
   $("todayCard").hidden = rows.length < 3;
   if (rows.length < 3) return;
   const count = {};
@@ -56,7 +56,14 @@ function renderLive() {
   } else if (d) {
     key = d.sure ? d.s : "unsure";
     conf = d.c;
-    if (d.pl >= 0 && d.pn) {
+    if (d.nv) {
+      // unlike all 10 scenes (the device's novelty check): show it, with the closest scene as a hint
+      key = "unknown";
+      eyebrow = t("c.decidedIn", { s: d.sec });
+      title = t("c.novel");
+      sub = t("c.novelSub", { scene: t(`scene.${d.s}`) });
+      conf = null;
+    } else if (d.pl >= 0 && d.pn) {
       eyebrow = t("c.myPlace");
       title = d.pn;
       sub = `${t(`scene.${d.s}`)} · ${t("c.decidedIn", { s: d.sec })}`;
@@ -71,7 +78,7 @@ function renderLive() {
     title = t("scene.listening") + "…";
     sub = t("c.listeningSub", { t: s.t });
   }
-  hero.style.setProperty("--scene", key === "unsure" ? cssVar("--scene-unsure") : sceneColor(key));
+  hero.style.setProperty("--scene", key === "unsure" ? cssVar("--scene-unsure") : key === "unknown" ? cssVar("--scene-unknown") : sceneColor(key));
   $("heroIcon").innerHTML = iconSvg(key);
   $("heroEyebrow").textContent = eyebrow;
   $("heroScene").textContent = title;
@@ -79,7 +86,7 @@ function renderLive() {
   $("ringValue").textContent = conf == null ? "–" : pct(conf);
   $("ringFg").style.strokeDashoffset = conf == null ? 314.16 : 314.16 * (1 - conf);
   $("listenFill").style.width = listening ? `${(s.t / 10) * 100}%` : teaching ? `${(s.td / s.tt) * 100}%` : "0";
-  const trust = d && !teaching ? trustOf(d) : "";
+  const trust = d && !teaching && !d.nv ? trustOf(d) : "";
   $("trust").className = `trust ${trust}`;
   $("trust").textContent = trust ? t(`trust.${trust}`) : "";
   $("heroTime").textContent = State.lastAt ? ago(State.lastAt) : "";
@@ -137,25 +144,25 @@ async function renderTimeline() {
   // Each decision "covers" the time until the next one (at most 10 minutes).
   const spans = rows.map((r, i) => {
     const end = Math.min(rows[i + 1] ? rows[i + 1].at : r.at + 60000, r.at + 600000);
-    return { key: r.pl >= 0 ? r.s : r.sure ? r.s : "unsure", start: r.at, end };
+    return { key: r.nv ? "unknown" : r.pl >= 0 ? r.s : r.sure ? r.s : "unsure", start: r.at, end };
   });
   $("dayBand").innerHTML = spans.map(sp => `<i style="left:${((sp.start - from) / 864e5) * 100}%;
-    width:${Math.max(0.15, ((sp.end - sp.start) / 864e5) * 100)}%;--sc:${sp.key === "unsure" ? cssVar("--scene-unsure") : sceneColor(sp.key)}"></i>`).join("");
+    width:${Math.max(0.15, ((sp.end - sp.start) / 864e5) * 100)}%;--sc:${sp.key === "unsure" ? cssVar("--scene-unsure") : sp.key === "unknown" ? cssVar("--scene-unknown") : sceneColor(sp.key)}"></i>`).join("");
 
   const total = {};
   spans.forEach(sp => { total[sp.key] = (total[sp.key] || 0) + (sp.end - sp.start); });
   const sum = Object.values(total).reduce((a, b) => a + b, 0) || 1;
   const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} ${LANG === "tr" ? "sa" : "h"} ${m % 60} ${LANG === "tr" ? "dk" : "min"}` : `${m} ${LANG === "tr" ? "dk" : "min"}`; };
   $("daySummary").innerHTML = Object.entries(total).sort((a, b) => b[1] - a[1]).map(([k, ms]) => `
-    <div class="prob" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : sceneColor(k)}">${iconSvg(k)}
+    <div class="prob" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">${iconSvg(k)}
       <div><div>${esc(t(`scene.${k}`))}</div><div class="bar"><i style="width:${(ms / sum) * 100}%"></i></div></div>
       <span class="val">${fmtDur(ms)}</span></div>`).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;
 
   const time = new Intl.DateTimeFormat(LANG === "tr" ? "tr-TR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   $("dayList").innerHTML = rows.slice(-60).reverse().map(r => {
-    const k = r.sure ? r.s : "unsure";
-    const name = r.pl >= 0 && r.pn ? `${t("c.myPlace")}: ${r.pn}` : r.sure ? t(`scene.${r.s}`) : `${t("c.notSure")} ${t(`scene.${r.s}`)}`;
-    return `<div class="item" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : sceneColor(k)}">
+    const k = r.nv ? "unknown" : r.sure ? r.s : "unsure";
+    const name = r.nv ? t("c.novel") : r.pl >= 0 && r.pn ? `${t("c.myPlace")}: ${r.pn}` : r.sure ? t(`scene.${r.s}`) : `${t("c.notSure")} ${t(`scene.${r.s}`)}`;
+    return `<div class="item" style="--sc:${k === "unsure" ? cssVar("--scene-unsure") : k === "unknown" ? cssVar("--scene-unknown") : sceneColor(k)}">
       <div class="ic">${iconSvg(k)}</div><div class="body"><div class="title">${esc(name)}</div>
       <div class="sub">${time.format(r.at)} · ${pct(r.c)} · ${r.sec} s</div></div></div>`;
   }).join("") || `<div class="empty">${esc(t("c.noEntries"))}</div>`;

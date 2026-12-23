@@ -16,6 +16,7 @@ const Places = (() => {
       <div class="bar"><i style="width:${(per[i] / 20) * 100}%"></i></div></div><span class="val">${per[i]}/20</span></div>`).join("") : "";
     $("learnInfo").textContent = learn && learn.examples >= 4 ? t("c.learnInfo", { a: pct(learn.looF), b: pct(Math.max(learn.looF, learn.looP)) }) : "";
     if (s) $("setAutocal").checked = !!s.ac;
+    if (s) $("setNovelty").checked = s.nov !== 0;
   }
 
   function onReply(line) {
@@ -127,7 +128,7 @@ const Places = (() => {
 
   let previousKey = "";
   function checkReminders(d) {
-    const key = d.pl >= 0 ? `p${d.pl}` : d.sure ? `s${d.s}` : "";
+    const key = d.nv ? "" : d.pl >= 0 ? `p${d.pl}` : d.sure ? `s${d.s}` : "";
     const arrived = key && key !== previousKey;
     previousKey = key;
     if (!arrived) return;

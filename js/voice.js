@@ -10,6 +10,7 @@ const EarVoice = (() => {
 
   function sentence(d) {
     const tr = LANG === "tr";
+    if (d.nv) return tr ? "Tanıdık olmayan ses" : "Unfamiliar sound";
     if (d.pl >= 0 && d.pn) return tr ? `Yerim: ${d.pn}` : `My place: ${d.pn}`;
     const scene = t(`scene.${d.s}`);
     const p = Math.round(d.c * 100);

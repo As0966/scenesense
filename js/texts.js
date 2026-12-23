@@ -38,7 +38,10 @@ Object.assign(DICT.en, {
   // The device's low-confidence answer only means "unsure between the 10 scenes it knows"
   // (on other sounds, ESC-50 test, it is often MORE confident). This app has no novelty
   // check, so it shows the shared "scene.unsure" label, never "Unknown".
-  "c.notSureMeaning": "“Not sure” means the device cannot decide between the 10 scenes it knows. It does not detect other kinds of sound: somewhere outside these 10 scenes it still picks the closest one, often with high confidence.",
+  "c.notSureMeaning": "“Not sure” means the device cannot decide between the 10 scenes it knows. Sounds unlike all 10 scenes are handled by a separate check below (“Unfamiliar sound”), not by “Not sure”.",
+  "c.novel": "Unfamiliar sound", "c.novelSub": "Unlike all 10 scenes it knows · closest: {scene}",
+  "c.noveltySetting": "Recognise unfamiliar sounds",
+  "c.noveltyInfo": "Compares each sound’s fingerprint with the 10 trained scenes. In tests it flagged about 3 in 4 non-scene sounds (dogs, rain, keyboards) and let about 95 in 100 real scenes through; it is not perfect.",
   "c.todayTitle": "Today at a glance", "c.todayCount": "{n} answers", "c.install": "Install app",
   "c.welcomeTitle": "Hear where you are",
   "c.welcomeText": "SceneSense is the app for the pocket sound sensor. The device listens, recognises the place (bus, park, metro, shopping mall and 6 more) and sends its answer here, with your timeline, places, reminders and device health.",
@@ -99,7 +102,10 @@ Object.assign(DICT.tr, {
   "c.output": "Cihazın sesi nereye", "c.outSpeaker": "Hoparlör", "c.outEarbuds": "Kablolu kulaklık",
   "c.outInfo": "Kulaklığı cihazın 3,5 mm jakına takıp Kablolu kulaklık’ı seçin: hoparlör sessiz kalır. Geçiş için cihaz butonuna çift basın: hoparlör, kulaklık, kapalı.",
   "c.earVolume": "Kulaklık ses düzeyi (kulaklarınız için en fazla %40)",
-  "c.notSureMeaning": "“Emin değil”, cihazın bildiği 10 ortam arasında karar veremediği anlamına gelir. Başka tür sesleri algılamaz: bu 10 ortamın dışındaki bir yerde yine en yakın olanı seçer, çoğu zaman yüksek güvenle.",
+  "c.notSureMeaning": "“Emin değil”, cihazın bildiği 10 ortam arasında karar veremediği anlamına gelir. 10 ortamın hiçbirine benzemeyen sesler aşağıdaki ayrı kontrolle (“Tanıdık olmayan ses”) yakalanır, “Emin değil” ile değil.",
+  "c.novel": "Tanıdık olmayan ses", "c.novelSub": "Bildiği 10 ortamın hiçbirine benzemiyor · en yakın: {scene}",
+  "c.noveltySetting": "Tanıdık olmayan sesleri fark et",
+  "c.noveltyInfo": "Her sesin parmak izini eğitilmiş 10 ortamla karşılaştırır. Testlerde ortam dışı seslerin yaklaşık 4’te 3’ünü (köpek, yağmur, klavye) yakaladı ve gerçek ortamların yaklaşık 100’de 95’ini geçirdi; kusursuz değildir.",
   "c.todayTitle": "Bugün bir bakışta", "c.todayCount": "{n} yanıt", "c.install": "Uygulamayı yükle",
   "c.welcomeTitle": "Nerede olduğunuzu duyun",
   "c.welcomeText": "SceneSense, cep ses sensörünün uygulamasıdır. Cihaz dinler, yeri tanır (otobüs, park, metro, alışveriş merkezi ve 6 tane daha) ve yanıtını buraya gönderir; zaman çizelgeniz, yerleriniz, hatırlatıcılarınız ve cihaz sağlığıyla birlikte.",

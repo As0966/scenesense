@@ -1,6 +1,6 @@
 // Offline support: keep every file of the app (and the shared shared/ files) in the
 // phone's cache, so the app opens without internet. Bump VERSION after changes.
-const VERSION = "scenesense-companion-v9";
+const VERSION = "scenesense-companion-v10";
 const FILES = ["./", "index.html", "companion.css", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "js/texts.js", "js/faults.js", "js/store.js", "js/ble.js", "js/demo.js", "js/voice.js", "js/reliability.js",
   "js/views.js", "js/places.js", "js/app.js", "shared/themes.css", "shared/i18n.js", "shared/icons.js"];
