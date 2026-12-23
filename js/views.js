@@ -56,7 +56,14 @@ function renderLive() {
   } else if (d) {
     key = d.sure ? d.s : "unsure";
     conf = d.c;
-    if (d.nv) {
+    if (d.ms) {
+      // the microphone gave no signal: the answer means nothing, so say what is wrong
+      key = "unknown";
+      eyebrow = t("c.micCheck");
+      title = t("c.micSilent");
+      sub = t("c.micSilentSub");
+      conf = null;
+    } else if (d.nv) {
       // unlike all 10 scenes (the device's novelty check): show it, with the closest scene as a hint
       key = "unknown";
       eyebrow = t("c.decidedIn", { s: d.sec });
@@ -86,7 +93,7 @@ function renderLive() {
   $("ringValue").textContent = conf == null ? "–" : pct(conf);
   $("ringFg").style.strokeDashoffset = conf == null ? 314.16 : 314.16 * (1 - conf);
   $("listenFill").style.width = listening ? `${(s.t / 10) * 100}%` : teaching ? `${(s.td / s.tt) * 100}%` : "0";
-  const trust = d && !teaching && !d.nv ? trustOf(d) : "";
+  const trust = d && !teaching && !d.nv && !d.ms ? trustOf(d) : "";
   $("trust").className = `trust ${trust}`;
   $("trust").textContent = trust ? t(`trust.${trust}`) : "";
   $("heroTime").textContent = State.lastAt ? ago(State.lastAt) : "";

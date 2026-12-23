@@ -86,12 +86,16 @@ Device.on("status", s => {
 });
 
 Device.on("decision", d => {
+  // Silent microphone (not wired or broken): firmware 1.1.0+ says so with "ms";
+  // older firmware is recognised by its level (-120 dBFS = no signal at all).
+  if (d.ms == null) d.ms = d.db != null && d.db <= -90 ? 1 : 0;
+  if (d.ms) d.nv = 0;
   State.last = d;
-  $("fbBox").hidden = false;
+  $("fbBox").hidden = !!d.ms;                 // nothing to learn from silence
   State.lastAt = Date.now();
-  Store.addDecision({ ...d, at: Date.now() });
+  if (!d.ms) Store.addDecision({ ...d, at: Date.now() });   // silence is not a place you were in
   EarVoice.onDecision(d);
-  Places.checkReminders(d);
+  if (!d.ms) Places.checkReminders(d);
   renderLive();
   if ($("view-timeline").classList.contains("active") && dayOffset === 0) renderTimeline();
 });

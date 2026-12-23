@@ -39,6 +39,8 @@ Object.assign(DICT.en, {
   // (on other sounds, ESC-50 test, it is often MORE confident). This app has no novelty
   // check, so it shows the shared "scene.unsure" label, never "Unknown".
   "c.notSureMeaning": "“Not sure” means the device cannot decide between the 10 scenes it knows. Sounds unlike all 10 scenes are handled by a separate check below (“Unfamiliar sound”), not by “Not sure”.",
+  "c.micSilent": "Microphone is silent", "c.micCheck": "Check the microphone",
+  "c.micSilentSub": "The device hears no sound at all, so it cannot tell where you are. Check the microphone wiring (Device tab: F01).",
   "c.novel": "Unfamiliar sound", "c.novelSub": "Unlike all 10 scenes it knows · closest: {scene}",
   "c.noveltySetting": "Recognise unfamiliar sounds",
   "c.noveltyInfo": "Compares each sound’s fingerprint with the 10 trained scenes. In tests it flagged about 3 in 4 non-scene sounds (dogs, rain, keyboards) and let about 95 in 100 real scenes through; it is not perfect.",
@@ -103,6 +105,8 @@ Object.assign(DICT.tr, {
   "c.outInfo": "Kulaklığı cihazın 3,5 mm jakına takıp Kablolu kulaklık’ı seçin: hoparlör sessiz kalır. Geçiş için cihaz butonuna çift basın: hoparlör, kulaklık, kapalı.",
   "c.earVolume": "Kulaklık ses düzeyi (kulaklarınız için en fazla %40)",
   "c.notSureMeaning": "“Emin değil”, cihazın bildiği 10 ortam arasında karar veremediği anlamına gelir. 10 ortamın hiçbirine benzemeyen sesler aşağıdaki ayrı kontrolle (“Tanıdık olmayan ses”) yakalanır, “Emin değil” ile değil.",
+  "c.micSilent": "Mikrofon sessiz", "c.micCheck": "Mikrofonu kontrol edin",
+  "c.micSilentSub": "Cihaz hiç ses duymuyor, bu yüzden nerede olduğunuzu söyleyemez. Mikrofon kablolarını kontrol edin (Cihaz sekmesi: F01).",
   "c.novel": "Tanıdık olmayan ses", "c.novelSub": "Bildiği 10 ortamın hiçbirine benzemiyor · en yakın: {scene}",
   "c.noveltySetting": "Tanıdık olmayan sesleri fark et",
   "c.noveltyInfo": "Her sesin parmak izini eğitilmiş 10 ortamla karşılaştırır. Testlerde ortam dışı seslerin yaklaşık 4’te 3’ünü (köpek, yağmur, klavye) yakaladı ve gerçek ortamların yaklaşık 100’de 95’ini geçirdi; kusursuz değildir.",

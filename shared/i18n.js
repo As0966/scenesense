@@ -41,8 +41,8 @@ const DICT = {
     "hero.calibrated": "Calibrated", "hero.calibratedSub": "Calibrated from {s} s of audio.",
     "hero.error": "Error", "hero.noServer": "Server not reachable",
     "ring.label": "confidence",
-    "take.current": "Current take", "take.legendEarly": "Early decision (Logistic + CNN v2, locks at ≥ {thr})",
-    "take.legendFinal": "Final verdict at 10 s (Logistic + CNN v3, int8)",
+    "take.current": "Current take", "take.legendEarly": "Early decision ({name}, locks at ≥ {thr})",
+    "take.legendFinal": "Final verdict at 10 s ({name}, {prec})",
 
     "probs.title": "Scene probabilities", "probs.early": "early system · {t} s heard", "probs.final": "final system · 10 s",
     "insight.title": "Insight", "insight.wait": "waiting", "insight.ask": "Ask the assistant",
@@ -136,8 +136,8 @@ const DICT = {
     "hero.calibrated": "Kalibre edildi", "hero.calibratedSub": "{s} saniyelik sesle kalibre edildi.",
     "hero.error": "Hata", "hero.noServer": "Sunucuya ulaşılamıyor",
     "ring.label": "güven",
-    "take.current": "Geçerli çekim", "take.legendEarly": "Erken karar (Logistic + CNN v2, ≥ {thr} olunca kilitlenir)",
-    "take.legendFinal": "10. saniyede nihai karar (Logistic + CNN v3, int8)",
+    "take.current": "Geçerli çekim", "take.legendEarly": "Erken karar ({name}, ≥ {thr} olunca kilitlenir)",
+    "take.legendFinal": "10. saniyede nihai karar ({name}, {prec})",
 
     "probs.title": "Sahne olasılıkları", "probs.early": "erken sistem · {t} sn dinlendi", "probs.final": "nihai sistem · 10 sn",
     "insight.title": "Yorum", "insight.wait": "bekleniyor", "insight.ask": "Asistana sor",
