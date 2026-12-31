@@ -342,3 +342,10 @@ dialog h3 { margin: 0 0 6px; font-size: 17px; }
 .pd.done { background: var(--good); border-color: var(--good); color: #fff; }
 .pd.now { border-color: var(--accent); color: var(--accent); animation: pulse 1s infinite; }
 .doc-parts p { margin: 4px auto 0; max-width: 420px; }
+
+/* Machine doctor is experimental: say so on the mode button and at the top of its page */
+.exp-tag { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 8px;
+  font-weight: 800; letter-spacing: .5px; color: var(--warn); white-space: nowrap; }
+.modes button[data-mode="doctor"] { padding-bottom: 16px; }
+.exp-banner { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.45;
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--panel)); }

@@ -15,7 +15,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="shared/themes.css?v=cc32c332">
-  <link rel="stylesheet" href="companion.css?v=14135082">
+  <link rel="stylesheet" href="companion.css?v=256fdf40">
 </head>
 <body>
   <header class="appbar">
@@ -54,7 +54,8 @@
         <button data-mode="scene"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span>
           <b data-i18n="m.scene"></b><small data-i18n="m.sceneSub"></small><i class="demo-tag" data-i18n="m.demoBadge" hidden></i></button>
         <button data-mode="doctor"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-4 3 8 2-6 2 2h6M12 3a9 9 0 1 0 0 18"/></svg></span>
-          <b data-i18n="m.doctor"></b><small data-i18n="m.doctorSub"></small><i class="demo-tag" data-i18n="m.demoBadge"></i></button>
+          <b data-i18n="m.doctor"></b><small data-i18n="m.doctorSub"></small><i class="demo-tag" data-i18n="m.demoBadge"></i>
+          <i class="exp-tag" data-i18n="d.expTag"></i></button>
         <button data-mode="hunter"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/></svg></span>
           <b data-i18n="m.hunter"></b><small data-i18n="m.hunterSub"></small><i class="demo-tag" data-i18n="m.demoBadge"></i></button>
       </div>
@@ -110,6 +111,7 @@
 
       <!-- ===== Machine doctor ===== -->
       <section class="mode-panel" id="panel-doctor">
+        <div class="exp-banner" data-i18n="d.experimental"></div>
         <div class="card">
           <div class="card-title" data-i18n="d.machines"></div>
           <div class="chips" id="machineChips"></div>
@@ -327,7 +329,7 @@
   <script src="shared/i18n.js?v=dd03812a"></script>
   <script src="shared/icons.js?v=93176ca8"></script>
   <script src="js/texts.js?v=05e459b0"></script>
-  <script src="js/texts_modes.js?v=e65c5ff6"></script>
+  <script src="js/texts_modes.js?v=33686840"></script>
   <script src="js/faults.js?v=288c4f20"></script>
   <script src="js/store.js?v=c6702b21"></script>
   <script src="js/ble.js?v=5275e612"></script>
