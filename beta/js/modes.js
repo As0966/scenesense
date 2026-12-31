@@ -201,24 +201,46 @@ const Doctor = (() => {
   let selected = Store.get("machineSel", 0);
   const results = {};            // slot -> recent results [{st, sc, at}]
   const learned = Store.get("machinesLearned", {});
-  let learning = null;           // {slot, d, n}
+  let learning = null;           // {slot, d, n, part}
+  // Firmware 1.2 (after the motor test) learns in 3 parts of 20 s, with a machine restart between.
+  // parts[slot] = parts done (0-3); partsFw = this firmware reports parts (older 1.2 learns in one go).
+  const parts = {};
+  let partsFw = false;
+  const PARTS = 3;
 
   const nameOf = i => (machines()[i] && machines()[i].name) || t("d.machineN", { n: i + 1 });
 
   function onResult(r) {
     const slot = (r.slot || 1) - 1;
-    (results[slot] = results[slot] || []).push({ st: r.st, sc: r.sc, vm: r.vm, at: Date.now() });
+    (results[slot] = results[slot] || []).push({ st: r.st, sc: r.sc, raw: r.raw, vc: r.vc, vm: r.vm, at: Date.now() });
     if (results[slot].length > 20) results[slot].shift();
     learned[slot] = true;
     Store.set("machinesLearned", learned);
     EarVoice.onDoctor({ ...r, name: nameOf(slot) });
     render();
   }
-  function onLearn(slot, d, n, done, cancelled = false) {
-    learning = done || cancelled ? null : { slot, d, n };
+  function onLearn(slot, d, n, done, cancelled = false, part = 0) {
+    learning = done || cancelled ? null : { slot, d, n, part };
+    if (part) partsFw = true;
     if (cancelled) { toast(t("d.cancelled")); render(); return; }
-    if (done) { learned[slot] = true; Store.set("machinesLearned", learned); toast(t("c.taught", { name: nameOf(slot), scene: t("d.healthy") })); }
+    if (done) {
+      learned[slot] = true; parts[slot] = PARTS; Store.set("machinesLearned", learned);
+      toast(t("c.taught", { name: nameOf(slot), scene: t("d.healthy") }));
+      EarVoice.say(t("d.partAllDone", { name: nameOf(slot) }));
+    }
     render();
+  }
+  // "DOCTOR,part,<slot>,<done>,3": one part finished, the user restarts the machine before the next.
+  function onPart(slot, done) {
+    partsFw = true; parts[slot] = done; learning = null;
+    toast(t("d.partDone", { k: done, n: PARTS }), 5000);
+    EarVoice.say(t("d.partDoneSay", { k: done, n: PARTS }));
+    render();
+  }
+  function onStatusParts(s) {
+    if (s.dpart == null) return;
+    partsFw = true;
+    if (parts[(s.ds || 1) - 1] !== s.dpart) { parts[(s.ds || 1) - 1] = s.dpart; render(); }
   }
 
   function render() {
@@ -242,10 +264,33 @@ const Doctor = (() => {
     $("docName").textContent = nameOf(selected);
     $("docState").textContent = st === "learning" ? t("d.learning", { name: nameOf(selected), d: learning.d, n: learning.n }) : t(look[0]);
     $("docSub").textContent = t(look[1]) + (last && last.vm != null ? ` · ${t("d.vib", { mg: Math.round(last.vm) })}` : "");
+    // learning in parts: three dots and what to do next
+    const done = parts[selected] || 0;
+    const inParts = partsFw && !learned[selected] || (partsFw && done > 0 && done < PARTS);
+    $("docParts").hidden = !partsFw;
+    if (partsFw) {
+      const now = learning && learning.slot === selected ? learning.part || done + 1 : 0;
+      $("docParts").innerHTML = `<div class="part-dots">${[1, 2, 3].map(k =>
+        `<span class="pd ${k <= done ? "done" : k === now ? "now" : ""}">${k <= done ? "✓" : k}</span>`).join("<i></i>")}</div>
+        <p class="small">${esc(learning && learning.slot === selected ? t("d.stepRun", { k: now, n: PARTS })
+          : done > 0 && done < PARTS ? t("d.stepRestart", { k: done + 1, n: PARTS }) : learned[selected] ? t("d.stepLearned") : t("d.stepFirst"))}</p>
+        ${done > 0 && done < PARTS ? `<p class="muted small">${esc(t("d.keepOn"))}</p>` : ""}`;
+    }
+    if (st === "learning") $("docState").textContent = learning.part
+      ? t("d.learningPart", { k: learning.part, n: PARTS, d: learning.d, total: learning.n })
+      : t("d.learning", { name: nameOf(selected), d: learning.d, n: learning.n });
+    if (st === "new" && inParts && done > 0) { $("docState").textContent = t("d.partsSoFar", { k: done, n: PARTS }); $("docSub").textContent = ""; }   // the steps below say what to do
+    if (last && st !== "learning" && st !== "new" && (last.raw != null || last.vc != null)) {
+      $("docSub").textContent += ` · ${t("d.rawNow", { raw: num(last.raw ?? last.sc, 2) })}` +
+        (last.vc != null ? ` · ${t("d.vc", { p: (last.vc >= 0 ? "+" : "−") + pct(Math.abs(last.vc)) })}` : "");
+    }
     const sc = last && st !== "learning" ? last.sc : null;
     $("docScore").textContent = sc == null ? "" : num(sc, 2);
     $("docRing").style.strokeDashoffset = 628.3 * (1 - (st === "learning" ? learning.d / learning.n : sc == null ? 0 : Math.min(1, sc / 2)));
-    $("docLearn").textContent = learned[selected] ? t("d.relearn") : t("d.learn");
+    $("docLearn").textContent = !partsFw ? (learned[selected] ? t("d.relearn") : t("d.learn"))
+      : learned[selected] ? t("d.relearnParts", { n: PARTS }) : t("d.learnPart", { k: done + 1, n: PARTS });
+    $("docLearn").disabled = !!(learning && learning.slot === selected);
+    $("docRestart").hidden = !(partsFw && done > 0 && done < PARTS);
     // trend: last scores against the limit (1.0)
     const w = 300, h = 70, max = 2;
     const pts = res.map((r, i) => `${(i / Math.max(1, res.length - 1)) * w},${h - (Math.min(max, r.sc) / max) * h}`).join(" ");
@@ -256,14 +301,21 @@ const Doctor = (() => {
         style="fill:var(${r.st === "ok" ? "--good" : r.st === "changed" ? "--early" : "--bad"})"/>`).join("")}`;
   }
 
-  function learn() {
+  // One part of 20 s (firmware with parts), or the whole 60 s (older 1.2). "new" starts again at part 1.
+  function learn(startOver = false) {
     if (!Device.connected) return toast(t("c.needConn"));
-    Device.send(`doctor learn ${selected + 1} ${nameOf(selected).replace(/\s+/g, "_")} 60`);
+    const name = nameOf(selected).replace(/\s+/g, "_");
+    if (!partsFw) return Device.send(`doctor learn ${selected + 1} ${name} 60`);
+    const done = parts[selected] || 0;
+    const fresh = startOver || learned[selected] || done === 0 || done >= PARTS;
+    if (fresh) { parts[selected] = 0; if (learned[selected]) { learned[selected] = false; Store.set("machinesLearned", learned); } }
+    Device.send(`doctor learn ${selected + 1} ${name} 20${fresh ? " new" : ""}`);
   }
   // "MACHINE,<slot>,<name>,<learned>" from "doctor list": the device knows best what it learned.
   // A name stored only on the phone is sent to the device; a name only on the device is adopted.
-  function onMachine(slot, name, isLearned) {
+  function onMachine(slot, name, isLearned, nParts = null) {
     learned[slot] = isLearned;
+    if (nParts != null) { partsFw = true; parts[slot] = nParts; }
     Store.set("machinesLearned", learned);
     const l = Store.get("machines", [{ name: "" }, { name: "" }, { name: "" }]);
     const theirsRaw = name.replace(/_/g, " ").trim();
@@ -281,7 +333,7 @@ const Doctor = (() => {
     if (!fromDevice && Device.connected && can("doctor")) Device.send(`doctor select ${i + 1}`);
     render();
   }
-  return { render, onResult, onLearn, onMachine, select, learn, nameOf, get selected() { return selected; } };
+  return { render, onResult, onLearn, onPart, onStatusParts, onMachine, select, learn, nameOf, get selected() { return selected; } };
 })();
 
 // Machine names live on the phone; firmware 1.2 also gets them for its screen and voice.

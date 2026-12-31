@@ -15,7 +15,7 @@ const Demo = (() => {
   function reset() {
     // A firmware 1.2 device: it starts READY (ph 6) and listens only after "start".
     st = { fw: "1.2.0-demo", ph: 6, mode: "scene", caps: ["start", "mode", "doctor", "hunter", "bright", "light", "phone_out"],
-      evmax: 40, bri: 70, light: 1, ds: 1, run: 0, dual: 1, t: 0, ls: "park", lc: 0, b: 82, bv: 3.98, ch: 0, bh: 14.5, tc: 39, mic: -42, cal: 1,
+      evmax: 40, bri: 70, light: 1, ds: 1, dpart: 3, run: 0, dual: 1, t: 0, ls: "park", lc: 0, b: 82, bv: 3.98, ch: 0, bh: 14.5, tc: 39, mic: -42, cal: 1,
       f: 0, st: 1, n: 0, m: "factory", lang: LANG, mute: 0, vol: 80, out: 0, ev: 20, le: 0, lst: 0, ac: 1, nov: 1, hap: 1, early: 0.8, rej: 0.4, pause: 5, td: 0, tt: 0 };
   }
 
@@ -34,7 +34,9 @@ const Demo = (() => {
   function emitStatus() { dev.emit("status", { ...st }); }
 
   // ---- v1.2: START / STOP and the two new modes --------------------------------
+  // Machine doctor as after the motor test: learning in 3 parts of 20 s (docParts), result score = middle of last 3.
   let old = false, running = false, docLearned = { 1: true }, docLearn = null, huntT = 0;
+  const docParts = { 1: 3 }, raws = [];
   function begin() {
     running = true;
     clearTimeout(timer);
@@ -50,18 +52,29 @@ const Demo = (() => {
     if (docLearn) {
       st.ph = 7;
       docLearn.d += 5;
-      dev.emit("reply", `DOCTOR,learn,${docLearn.slot},${docLearn.d},${docLearn.n}`);
-      if (docLearn.d >= docLearn.n) { docLearned[docLearn.slot] = true; dev.emit("reply", `DOCTOR,learned,${docLearn.slot}`); docLearn = null; st.ph = 1; }
+      const L = docLearn;
+      dev.emit("reply", `DOCTOR,learn,${L.slot},${L.d},${L.n},part,${L.part},3`);
+      if (L.d >= L.n) {
+        docParts[L.slot] = L.part;
+        if (L.part >= 3) { docLearned[L.slot] = true; dev.emit("reply", `DOCTOR,learned,${L.slot}`); }
+        else dev.emit("reply", `DOCTOR,part,${L.slot},${L.part},3`);
+        docLearn = null; st.ph = 1;
+        st.dpart = docParts[st.ds] || 0;
+        if (L.part < 3) { halt(); return; }        // the user restarts the machine before the next part
+      }
       timer = setTimeout(doctorStep, 1000);
       return;
     }
     const slot = st.ds;
     if (docLearned[slot]) {
       const r = Math.random();
-      const sc = r < 0.75 ? 0.25 + Math.random() * 0.45 : r < 0.93 ? 1.05 + Math.random() * 0.4 : 1.6 + Math.random() * 0.5;
+      const raw = r < 0.75 ? 0.25 + Math.random() * 0.45 : r < 0.93 ? 1.05 + Math.random() * 0.4 : 1.6 + Math.random() * 0.5;
+      raws.push(raw); if (raws.length > 3) raws.shift();
+      const sc = [...raws].sort((a, b) => a - b)[Math.floor(raws.length / 2)];      // middle of the last 3 pieces
+      const vc = (Math.random() - 0.5) * 0.12 + (sc > 1 ? 0.22 : 0);
       st.n++;
       dev.emit("decision", { mode: "doctor", n: st.n, slot, st: sc < 1 ? "ok" : sc < 1.5 ? "changed" : "check",
-        sc: +sc.toFixed(2), sec: 5, db: -30 - Math.random() * 6, vm: +(18 + sc * 12 + Math.random() * 4).toFixed(1) });
+        sc: +sc.toFixed(2), raw: +raw.toFixed(2), vc: +vc.toFixed(2), sec: 5, db: -30 - Math.random() * 6, vm: +(18 + sc * 12 + Math.random() * 4).toFixed(1) });
     }
     timer = setTimeout(doctorStep, 3500);
   }
@@ -135,11 +148,20 @@ const Demo = (() => {
     if (word === "stop") { halt(); reply("OK,ready"); return; }
     if (word === "doctor") {
       const [sub, a, ...nm] = rest.split(" ");
-      if (sub === "learn") { docLearn = { slot: +a, d: 0, n: 60 }; if (st.mode !== "doctor") st.mode = "doctor"; if (!running) begin(); reply(`DOCTOR,learn,${a},0,60`); }
-      else if (sub === "select") { st.ds = +a; reply("OK"); }
-      else if (sub === "forget") { delete docLearned[+a]; reply(`DOCTOR,forgotten,${a}`); }
+      if (sub === "learn") {
+        const fresh = nm.includes("new") || docLearned[+a] || !docParts[+a] || docParts[+a] >= 3;
+        if (fresh) { docParts[+a] = 0; delete docLearned[+a]; }
+        const secs = +(nm.find(x => /^\d+$/.test(x)) || 20);
+        docLearn = { slot: +a, d: 0, n: Math.max(20, Math.min(120, secs)), part: (docParts[+a] || 0) + 1 };
+        st.ds = +a; st.dpart = docParts[+a] || 0;
+        if (st.mode !== "doctor") st.mode = "doctor";
+        if (!running) begin(); else st.ph = 7;
+        reply(`DOCTOR,learn,${a},0,${docLearn.n},part,${docLearn.part},3`);
+      }
+      else if (sub === "select") { st.ds = +a; st.dpart = docParts[+a] || 0; reply("OK"); }
+      else if (sub === "forget") { delete docLearned[+a]; docParts[+a] = 0; reply(`DOCTOR,forgotten,${a}`); }
       else if (sub === "name") reply(`OK,name ${a} ${nm.join(" ")}`);
-      else if (sub === "list") [1, 2, 3, 4, 5].forEach(i => reply(`MACHINE,${i},,${docLearned[i] ? 1 : 0}`));
+      else if (sub === "list") [1, 2, 3, 4, 5].forEach(i => reply(`MACHINE,${i},,${docLearned[i] ? 1 : 0},parts,${docParts[i] || 0}`));
       setTimeout(emitStatus, 300);
       return;
     }
@@ -211,7 +233,7 @@ const Demo = (() => {
       old = !!opts.old;
       if (old) {
         // Firmware 1.1: no caps, no modes, always listening (phases 1 and 3 only).
-        ["caps", "mode", "run", "evmax", "bri", "light", "ds", "dual"].forEach(k => delete st[k]);
+        ["caps", "mode", "run", "evmax", "bri", "light", "ds", "dpart", "dual"].forEach(k => delete st[k]);
         Object.assign(st, { fw: "1.1.0-demo", ph: 3 });
         running = true;
         timer = setTimeout(episode, 800);

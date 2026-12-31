@@ -331,3 +331,14 @@ dialog h3 { margin: 0 0 6px; font-size: 17px; }
   .modes small { display: none; }
   .lens { width: min(230px, 74vw); }
 }
+
+/* Machine doctor: the 3 learning parts */
+.doc-parts { margin-top: 12px; }
+.doc-parts[hidden] { display: none; }
+.part-dots { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 6px; }
+.part-dots i { width: 34px; height: 2px; background: var(--line); }
+.pd { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  border: 2px solid var(--line); color: var(--muted); background: var(--panel-2); }
+.pd.done { background: var(--good); border-color: var(--good); color: #fff; }
+.pd.now { border-color: var(--accent); color: var(--accent); animation: pulse 1s infinite; }
+.doc-parts p { margin: 4px auto 0; max-width: 420px; }

@@ -85,6 +85,7 @@ Device.on("status", s => {
   previousMask = s.f;
   if (s.mode && s.mode !== Modes.mode) Modes.set(s.mode, true);      // the device's mode button wins
   if (s.ds && s.ds - 1 !== Doctor.selected) Doctor.select(s.ds - 1, true);
+  Doctor.onStatusParts(s);
   renderLive();
   if ($("view-device").classList.contains("active")) renderDevice();
   $("faultDot").hidden = !activeFaults(s.f).some(f => f.sev !== "info");
@@ -120,9 +121,11 @@ Device.on("reply", line => {
   Places.onReply(line);
   // Machine doctor learning: "DOCTOR,learn,<slot>,<seconds done>,<seconds total>" and "DOCTOR,learned,<slot>".
   const dp = line.split(",");
-  if (dp[0] === "DOCTOR" && dp[1] === "learn") Doctor.onLearn(+dp[2] - 1, +dp[3], +dp[4], false);
+  // 3-part learning (firmware after the motor test) adds ",part,<k>,3"; older 1.2 does not.
+  if (dp[0] === "DOCTOR" && dp[1] === "learn") Doctor.onLearn(+dp[2] - 1, +dp[3], +dp[4], false, false, dp[5] === "part" ? +dp[6] : 0);
+  if (dp[0] === "DOCTOR" && dp[1] === "part") Doctor.onPart(+dp[2] - 1, +dp[3]);
   if (dp[0] === "DOCTOR" && dp[1] === "learned") Doctor.onLearn(+dp[2] - 1, 0, 0, true);
-  if (dp[0] === "MACHINE") Doctor.onMachine(+dp[1] - 1, dp[2] || "", dp[3] === "1");
+  if (dp[0] === "MACHINE") Doctor.onMachine(+dp[1] - 1, dp[2] || "", dp[3] === "1", dp[4] === "parts" ? +dp[5] : null);
   if (dp[0] === "DOCTOR" && dp[1] === "cancelled") Doctor.onLearn(Doctor.selected, 0, 0, false, true);
   if (dp[0] === "OK" && dp[1] === "clamped") toast(t("s.clamped", { max: pct(+dp[2] / 100) }));
   const f = line.split(",");
@@ -211,6 +214,7 @@ $("startBtn").onclick = () => {
   Device.send(isRunning(s) ? "stop" : "start");
 };
 $("docLearn").onclick = () => Doctor.learn();
+$("docRestart").onclick = () => Doctor.learn(true);
 $("huntVib").checked = Store.get("hunterVib", true);
 $("huntVib").onchange = () => Store.set("hunterVib", $("huntVib").checked);
 bindSetting("setHaptics", "haptics", el => (el.checked ? 1 : 0));
