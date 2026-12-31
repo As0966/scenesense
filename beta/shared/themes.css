@@ -1,0 +1,93 @@
+/*
+  SceneSense colour themes. Each theme is a set of tokens; the rest of the CSS and the
+  JavaScript only read these tokens, so a theme changes the whole look at once.
+
+  Principles: one accent colour per theme, neutral surfaces, status colours (early
+  decision, unknown, good, bad) used only where they carry meaning.
+  --scene-* colour each scene's icon and bar; the calm themes keep them all on the accent.
+*/
+
+/* ---- Graphite: dark, neutral grey, one calm blue accent (default) ---- */
+:root, [data-theme="graphite"] {
+  --bg: #111315; --panel: #181b1f; --panel-2: #1f2328; --line: #2b3036;
+  --text: #eceef1; --muted: #959ba5;
+  --accent: #4f8cff; --accent-2: #8bb3ff; --on-accent: #ffffff;
+  --logo-a: #4f8cff; --logo-b: #3a6fd8;
+  --early: #e0a43a; --warn: #e07b39; --good: #3fb27f; --bad: #e5534b;
+  --canvas-bg: #0b0c0e;
+  --chart-1: #8bb3ff; --chart-2: #4f8cff; --chart-3: #2f5fbf;
+  --scene-default: #4f8cff; --scene-unknown: #e07b39; --scene-unsure: #c9a24a; --scene-too_quiet: #6b7280; --scene-listening: #4f8cff;
+  --radius: 14px;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+/* ---- Daylight: light, white panels, deep blue accent ---- */
+[data-theme="daylight"] {
+  --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f1f3f6; --line: #e2e5ea;
+  --text: #14171c; --muted: #5f6875;
+  --accent: #2457d6; --accent-2: #5a82e6; --on-accent: #ffffff;
+  --logo-a: #2457d6; --logo-b: #1b44ad;
+  --early: #b7791f; --warn: #c05621; --good: #2f855a; --bad: #c53030;
+  --canvas-bg: #14161a;
+  --chart-1: #9db7f2; --chart-2: #5a82e6; --chart-3: #2457d6;
+  --scene-default: #2457d6; --scene-unknown: #c05621; --scene-unsure: #a07722; --scene-too_quiet: #6b7280; --scene-listening: #2457d6;
+  --shadow: 0 1px 2px rgba(20,23,28,.05), 0 6px 18px rgba(20,23,28,.06);
+  color-scheme: light;
+}
+
+/* ---- Slate: dark blue-grey, indigo accent, soft colour per scene ---- */
+[data-theme="slate"] {
+  --bg: #0f1420; --panel: #161c2b; --panel-2: #1c2335; --line: #283149;
+  --text: #e7eaf2; --muted: #8f98ad;
+  --accent: #7c83f2; --accent-2: #a9adf7; --on-accent: #ffffff;
+  --logo-a: #7c83f2; --logo-b: #5b61d6;
+  --early: #e6b450; --warn: #e8875a; --good: #5cc08f; --bad: #ec6a6a;
+  --canvas-bg: #0a0d15;
+  --chart-1: #a9adf7; --chart-2: #7c83f2; --chart-3: #5b61d6;
+  /* Soft, evenly spaced hues: still tell scenes apart, without shouting. */
+  --scene-default: #7c83f2;
+  --scene-airport: #7aa7e0; --scene-bus: #d9a95b; --scene-metro: #9b93e0; --scene-metro_station: #8a9be6;
+  --scene-park: #6fbf8e; --scene-public_square: #66b8b0; --scene-shopping_mall: #d18fb0;
+  --scene-street_pedestrian: #d69a72; --scene-street_traffic: #d97b7b; --scene-tram: #c9b65f;
+  --scene-unknown: #e8875a; --scene-unsure: #d6b25e; --scene-too_quiet: #737b8f; --scene-listening: #7c83f2;
+  color-scheme: dark;
+}
+
+/* Light theme details that tokens alone don't cover. */
+[data-theme="daylight"] .topbar { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+[data-theme="daylight"] .welcome { background: color-mix(in srgb, #0f1115 35%, transparent); }
+
+/* Theme picker in the header */
+.theme-pick { height: 30px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  font: inherit; font-size: 12px; padding: 0 8px; }
+
+/* ---- Lens: the colours of the SceneSense case (white front, black lens, orange ring and START key) ---- */
+[data-theme="lens"] {
+  --bg: #eceef1; --panel: #ffffff; --panel-2: #f3f4f6; --line: #dfe2e6;
+  --text: #15171a; --muted: #636a74;
+  --accent: #f26b1d; --accent-2: #ff9a5c; --on-accent: #ffffff;
+  --logo-a: #15171a; --logo-b: #15171a;
+  --early: #c77a12; --warn: #d9531e; --good: #2f9a63; --bad: #d23c3c;
+  --canvas-bg: #141518;
+  --chart-1: #ffb38a; --chart-2: #f26b1d; --chart-3: #15171a;
+  --lens: #16181b; --lens-ring: #f26b1d;
+  --scene-default: #15171a; --scene-unknown: #d9531e; --scene-unsure: #a8740f; --scene-too_quiet: #6b7280; --scene-listening: #f26b1d;
+  --shadow: 0 1px 2px rgba(20,23,28,.05), 0 8px 22px rgba(20,23,28,.07);
+  color-scheme: light;
+}
+
+/* ---- Lens night: the same case colours for dark rooms ---- */
+[data-theme="lensnight"] {
+  --bg: #0d0e10; --panel: #16181b; --panel-2: #1d2024; --line: #2a2e33;
+  --text: #f1f2f4; --muted: #9aa1ab;
+  --accent: #f26b1d; --accent-2: #ff9a5c; --on-accent: #ffffff;
+  --logo-a: #0b0c0e; --logo-b: #0b0c0e;
+  --early: #e3a23b; --warn: #f07a3c; --good: #43b77a; --bad: #e85a5a;
+  --canvas-bg: #08090a;
+  --chart-1: #ffb38a; --chart-2: #f26b1d; --chart-3: #8c4a22;
+  --lens: #050506; --lens-ring: #f26b1d;
+  --scene-default: #f1f2f4; --scene-unknown: #f07a3c; --scene-unsure: #e3b45e; --scene-too_quiet: #737b8f; --scene-listening: #f26b1d;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.35);
+  color-scheme: dark;
+}

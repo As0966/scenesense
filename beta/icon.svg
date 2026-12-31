@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- SceneSense mark: the black lens of the case inside its orange ring -->
+  <rect width="512" height="512" rx="112" fill="#eceef1"/>
+  <circle cx="256" cy="256" r="190" fill="#f26b1d"/>
+  <circle cx="256" cy="256" r="150" fill="#16181b"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#0b0c0e" stroke-width="10"/>
+</svg>

@@ -1,0 +1,340 @@
+<!doctype html>
+<!--
+  SceneSense companion: the phone app for the ESP32 pocket device.
+  An installable web app (PWA): Bluetooth through Web Bluetooth, everything
+  else offline in the phone. It reuses the Pi dashboard's colour themes,
+  scene icons and English/Turkish texts (shared/themes.css, shared/icons.js, shared/i18n.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eceef1">
+  <title>SceneSense</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="shared/themes.css?v=cc32c332">
+  <link rel="stylesheet" href="companion.css?v=f03c186b">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i></div>
+      <div>
+        <div class="brand-name">SceneSense</div>
+        <div class="brand-sub" id="deviceName" data-i18n="c.notConnected"></div>
+      </div>
+    </div>
+    <button class="ghost small install" id="installBtn" hidden data-i18n="c.install"></button>
+    <button class="conn" id="connBtn"><span class="dot"></span><span id="connText" data-i18n="c.connect"></span></button>
+  </header>
+
+  <main>
+    <!-- ================= LIVE ================= -->
+    <section class="view active" id="view-live">
+      <!-- First-run / not-connected welcome: what the app does and how to start -->
+      <div class="card welcome" id="welcome">
+        <div class="welcome-icons" id="welcomeIcons"></div>
+        <h2 data-i18n="c.welcomeTitle"></h2>
+        <p class="muted" data-i18n="c.welcomeText"></p>
+        <ol class="steps">
+          <li data-i18n="c.step1"></li>
+          <li data-i18n="c.step2"></li>
+          <li data-i18n="c.step3"></li>
+        </ol>
+        <div class="row-buttons center">
+          <button class="primary" data-connect data-i18n="c.connectDevice"></button>
+          <button class="ghost" data-demo data-i18n="c.demo"></button>
+        </div>
+        <p class="muted small" id="btNote"></p>
+      </div>
+      <!-- The three modes. Machine doctor and Sound hunter carry a DEMO tag until the firmware has them. -->
+      <div class="modes" id="modeSwitch" role="tablist">
+        <button data-mode="scene"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span>
+          <b data-i18n="m.scene"></b><small data-i18n="m.sceneSub"></small><i class="demo-tag" data-i18n="m.demoBadge" hidden></i></button>
+        <button data-mode="doctor"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-4 3 8 2-6 2 2h6M12 3a9 9 0 1 0 0 18"/></svg></span>
+          <b data-i18n="m.doctor"></b><small data-i18n="m.doctorSub"></small><i class="demo-tag" data-i18n="m.demoBadge"></i></button>
+        <button data-mode="hunter"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/></svg></span>
+          <b data-i18n="m.hunter"></b><small data-i18n="m.hunterSub"></small><i class="demo-tag" data-i18n="m.demoBadge"></i></button>
+      </div>
+      <div class="demo-banner" id="modeDemo" hidden></div>
+
+      <!-- ===== SceneSense: the Lens ===== -->
+      <section class="mode-panel" id="panel-scene">
+        <div class="card lens-card" id="hero">
+          <div class="state-row"><span class="state-pill" id="statePill"></span><span class="spacer"></span>
+            <span class="muted small" id="heroTime"></span></div>
+          <div class="lens" id="lens">
+            <svg class="lens-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="lr-bg" cx="110" cy="110" r="100"/><circle class="lr-fg" id="ringFg" cx="110" cy="110" r="100"/></svg>
+            <div class="lens-face">
+              <div class="lens-icon" id="heroIcon"></div>
+              <div class="lens-eyebrow" id="heroEyebrow"></div>
+              <div class="lens-scene" id="heroScene"></div>
+              <div class="lens-conf" id="ringValue"></div>
+            </div>
+          </div>
+          <div class="lens-sub" id="heroSub"></div>
+          <div class="start-row"><button class="start-key" id="startBtn" hidden></button></div>
+          <p class="muted small center" id="startNote"></p>
+          <div class="listen-bar"><div id="listenFill"></div></div>
+          <div class="hero-foot">
+            <span class="trust" id="trust"></span>
+            <span class="fb" id="fbBox"><span class="muted small" data-i18n="c.right"></span>
+              <button class="ghost small" id="fbYes" aria-label="yes">✓</button>
+              <button class="ghost small" id="fbNo" aria-label="no">✗</button></span>
+            <button class="ghost small" id="repeatBtn" data-i18n="c.repeat"></button>
+          </div>
+        </div>
+
+        <div class="grid2" id="liveCards">
+          <div class="card">
+            <div class="card-title"><span data-i18n="probs.title"></span><span class="spacer"></span><span class="muted small" id="probsNote"></span></div>
+            <div id="probs" class="probs"></div>
+            <p class="muted small" id="groupInfo"></p>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="c.deviceNow"></div>
+            <div class="stats" id="liveStats"></div>
+          </div>
+        </div>
+        <div class="card" id="todayCard" hidden>
+          <div class="card-title"><span data-i18n="c.todayTitle"></span><span class="spacer"></span>
+            <span class="muted small" id="todayCount"></span></div>
+          <div class="today" id="todayBar"></div>
+          <div class="today-legend" id="todayLegend"></div>
+        </div>
+        <div class="card hint" id="liveHint"></div>
+      </section>
+
+      <!-- ===== Machine doctor ===== -->
+      <section class="mode-panel" id="panel-doctor">
+        <div class="card">
+          <div class="card-title" data-i18n="d.machines"></div>
+          <div class="chips" id="machineChips"></div>
+        </div>
+        <div class="card lens-card" id="docLens">
+          <div class="lens small">
+            <svg class="lens-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="lr-bg" cx="110" cy="110" r="100"/><circle class="lr-fg" id="docRing" cx="110" cy="110" r="100"/></svg>
+            <div class="lens-face">
+              <div class="lens-eyebrow" id="docName"></div>
+              <div class="lens-scene" id="docState"></div>
+              <div class="lens-conf" id="docScore"></div>
+            </div>
+          </div>
+          <div class="lens-sub" id="docSub"></div>
+          <div class="card-title" style="margin-top:14px"><span data-i18n="d.trend"></span><span class="spacer"></span>
+            <span class="muted small" data-i18n="d.score"></span></div>
+          <svg class="spark" id="docTrend" viewBox="0 0 300 70" preserveAspectRatio="none"></svg>
+          <p class="muted small" data-i18n="d.scoreInfo"></p>
+          <div class="row-buttons"><button class="primary" id="docLearn"></button></div>
+          <p class="muted small" data-i18n="d.learnHint"></p>
+        </div>
+      </section>
+
+      <!-- ===== Sound hunter ===== -->
+      <section class="mode-panel" id="panel-hunter">
+        <div class="card hunt-card">
+          <div class="dial">
+            <svg viewBox="0 0 240 140" aria-hidden="true">
+              <path class="dial-arc" d="M20 125 A100 100 0 0 1 220 125"/>
+              <text x="18" y="138" class="dial-l" data-i18n="h.left"></text><text x="222" y="138" text-anchor="end" class="dial-l" data-i18n="h.right"></text>
+            </svg>
+            <div class="needle" id="huntNeedle"><i></i></div>
+            <div class="dial-hub"></div>
+          </div>
+          <div class="hunt-dir" id="huntDir"></div>
+          <div class="card-title" style="margin-top:12px"><span data-i18n="h.level"></span><span class="spacer"></span>
+            <span class="trend" id="huntTrend"></span><span class="muted small" id="huntLevelVal"></span></div>
+          <div class="level"><i id="huntLevel"></i></div>
+          <div class="card-title" style="margin-top:12px" data-i18n="h.history"></div>
+          <svg class="spark" id="huntHist" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+          <p class="muted small" data-i18n="h.turnHint"></p>
+          <div class="field switch"><label data-i18n="h.vibrate"></label><input type="checkbox" id="huntVib"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= TIMELINE ================= -->
+    <section class="view" id="view-timeline">
+      <div class="cta" data-cta></div>
+      <div class="card">
+        <div class="card-title">
+          <button class="icon-btn" id="dayPrev" aria-label="previous day">‹</button>
+          <span id="dayLabel"></span>
+          <button class="icon-btn" id="dayNext" aria-label="next day">›</button>
+          <span class="spacer"></span>
+          <button class="ghost small" id="exportBtn" data-i18n="c.export"></button>
+        </div>
+        <div class="dayband" id="dayBand"></div>
+        <div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title" data-i18n="c.timeSpent"></div>
+          <div id="daySummary" class="probs"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="c.entries"></div>
+          <div id="dayList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PLACES & REMINDERS ================= -->
+    <section class="view" id="view-places">
+      <div class="cta" data-cta></div>
+      <div class="card">
+        <div class="card-title" data-i18n="c.places"></div>
+        <p class="muted small" data-i18n="c.placesIntro"></p>
+        <div id="placeList" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="c.learning"></span><span class="spacer"></span>
+          <span class="badge" id="learnBadge"></span></div>
+        <p class="muted small" data-i18n="c.learningIntro"></p>
+        <div id="learnBars" class="probs"></div>
+        <p class="small" id="learnInfo"></p>
+        <div class="field switch"><label data-i18n="c.autocal"></label><input type="checkbox" id="setAutocal"></div>
+        <div class="field switch"><label data-i18n="c.noveltySetting"></label><input type="checkbox" id="setNovelty"></div>
+        <p class="muted small" data-i18n="c.noveltyInfo"></p>
+        <div class="row-buttons"><button class="ghost danger" id="learnReset" data-i18n="c.learnReset"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="c.reminders"></span><span class="spacer"></span>
+          <button class="primary small" id="addReminder" data-i18n="c.addReminder"></button></div>
+        <p class="muted small" data-i18n="c.remindersIntro"></p>
+        <div id="reminderList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ================= DEVICE: health and problems ================= -->
+    <section class="view" id="view-device">
+      <div class="cta" data-cta></div>
+      <div class="card" id="healthCard">
+        <div class="card-title"><span data-i18n="c.health"></span><span class="spacer"></span>
+          <span class="badge" id="healthBadge"></span></div>
+        <div id="faultList" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="c.diagnostics"></div>
+        <div class="stats" id="diagStats"></div>
+        <div class="row-buttons">
+          <button class="ghost" id="selftestBtn" data-i18n="c.selftest"></button>
+          <button class="ghost" id="calBtn" data-i18n="ctl.calibrate"></button>
+          <button class="ghost" id="calResetBtn" data-i18n="ctl.reset"></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="c.history"></span></div>
+        <div id="faultHistory" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="c.log"></span><span class="spacer"></span>
+          <button class="ghost small" id="copyLog" data-i18n="c.copy"></button></div>
+        <pre class="log" id="log"></pre>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-title" data-i18n="c.app"></div>
+        <div class="field"><label data-i18n="c.language"></label>
+          <div class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="tr">Türkçe</button></div></div>
+        <div class="field"><label data-i18n="theme.title"></label>
+          <div class="seg" id="themeSeg"><button data-theme-pick="graphite" data-i18n="theme.graphite"></button>
+            <button data-theme-pick="daylight" data-i18n="theme.daylight"></button>
+            <button data-theme-pick="slate" data-i18n="theme.slate"></button></div>
+          <div class="seg" style="margin-top:6px"><button data-theme-pick="lens" data-i18n="theme.lens"></button>
+            <button data-theme-pick="lensnight" data-i18n="theme.lensnight"></button></div></div>
+        <div class="field"><label data-i18n="s.spoken"></label>
+          <div class="seg" id="earSeg"><button data-ear="off" data-i18n="voice.off"></button>
+            <button data-ear="change" data-i18n="voice.change"></button>
+            <button data-ear="every" data-i18n="voice.every"></button></div>
+          <p class="muted small" data-i18n="s.spokenInfo"></p>
+          <button class="ghost small" id="earTest" data-i18n="voice.test"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="c.deviceSettings"></div>
+        <div class="field"><label data-i18n="s.mode"></label>
+          <div class="seg" id="modeSeg"><button data-mode="scene" data-i18n="m.scene"></button>
+            <button data-mode="doctor" data-i18n="m.doctor"></button><button data-mode="hunter" data-i18n="m.hunter"></button></div></div>
+        <div class="field" id="briField"><label><span data-i18n="s.brightness"></span> <b id="briVal"></b></label>
+          <input type="range" id="setBright" min="5" max="100" step="5"><p class="muted small fwnote" data-i18n="s.needsFw"></p></div>
+        <div class="field switch" id="lightField"><label><span data-i18n="s.light"></span>
+          <small class="muted fwnote" data-i18n="s.needsFw"></small></label><input type="checkbox" id="setLight"></div>
+        <div class="field switch"><label data-i18n="c.deviceVoice"></label><input type="checkbox" id="setVoice"></div>
+        <div class="field"><label data-i18n="c.output"></label>
+          <div class="seg" id="outSeg"><button data-out="speaker" data-i18n="c.outSpeaker"></button>
+            <button data-out="earbuds" data-i18n="c.outEarbuds"></button><button data-out="phone" data-i18n="s.outPhone"></button></div>
+          <p class="muted small" data-i18n="s.outInfo2"></p></div>
+        <div class="field"><label><span data-i18n="c.volume"></span> <b id="volVal"></b></label>
+          <input type="range" id="setVolume" min="0" max="100" step="5"></div>
+        <div class="field"><label><span id="earLimitLabel"></span> <b id="earVolVal"></b></label>
+          <input type="range" id="setEarVol" min="0" max="40" step="2"></div>
+        <div class="field switch"><label data-i18n="c.vibration"></label><input type="checkbox" id="setHaptics"></div>
+        <div class="field"><label><span data-i18n="set.early"></span> <b id="earlyVal"></b></label>
+          <input type="range" id="setEarly" min="0.5" max="0.95" step="0.05">
+          <p class="muted small" id="earlyInfo"></p></div>
+        <div class="field"><label><span data-i18n="s.howSure"></span> <b id="rejVal"></b></label>
+          <input type="range" id="setReject" min="0" max="0.7" step="0.05">
+          <p class="muted small" id="rejInfo"></p>
+          <p class="muted small" data-i18n="s.howSureInfo"></p></div>
+        <div class="field"><label><span data-i18n="c.pause"></span> <b id="pauseVal"></b></label>
+          <input type="range" id="setPause" min="0" max="300" step="5"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="s.machineNames"></div>
+        <p class="muted small" data-i18n="s.machineNamesInfo"></p>
+        <div id="machineNames"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="c.modelUpdate"></div>
+        <p class="muted small" data-i18n="c.modelIntro"></p>
+        <div class="field"><label data-i18n="c.wifiName"></label><input id="wifiSsid" autocomplete="off"></div>
+        <div class="field"><label data-i18n="c.wifiPass"></label><input id="wifiPass" type="password" autocomplete="off"></div>
+        <div class="field"><label data-i18n="c.manifestUrl"></label><input id="updateUrl" placeholder="http://192.168.1.20:8000/manifest.txt"></div>
+        <div class="row-buttons">
+          <button class="primary" id="updateBtn" data-i18n="c.installModel"></button>
+          <button class="ghost" id="factoryBtn" data-i18n="c.factory"></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="tab.about"></div>
+        <p class="small muted" data-i18n="c.about"></p>
+        <div class="row-buttons"><button class="ghost" id="demoBtn" data-i18n="c.demo"></button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="active" data-view="live"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 10 3-8 2 5 2-2h4"/></svg><span data-i18n="tab.live"></span></button>
+    <button data-view="timeline"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg><span data-i18n="c.timeline"></span></button>
+    <button data-view="places"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span data-i18n="c.placesTab"></span></button>
+    <button data-view="device"><svg viewBox="0 0 24 24"><path d="M9 3h6v4H9zM6 7h12v14H6zM10 11h4M10 15h4"/></svg><span data-i18n="c.deviceTab"></span><i class="tab-dot" id="faultDot" hidden></i></button>
+    <button data-view="settings"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="c.settingsTab"></span></button>
+  </nav>
+
+  <!-- dialogs -->
+  <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="shared/i18n.js?v=dd03812a"></script>
+  <script src="shared/icons.js?v=93176ca8"></script>
+  <script src="js/texts.js?v=05e459b0"></script>
+  <script src="js/texts_modes.js?v=edf9f8d8"></script>
+  <script src="js/faults.js?v=288c4f20"></script>
+  <script src="js/store.js?v=c6702b21"></script>
+  <script src="js/ble.js?v=5275e612"></script>
+  <script src="js/demo.js?v=222b0623"></script>
+  <script src="js/voice.js?v=59276449"></script>
+  <script src="js/reliability.js?v=4ad3c349"></script>
+  <script src="js/views.js?v=a8fa14a6"></script>
+  <script src="js/places.js?v=25a1f811"></script>
+  <script src="js/modes.js?v=979c7d23"></script>
+  <script src="js/app.js?v=341739a0"></script>
+</body>
+</html>
